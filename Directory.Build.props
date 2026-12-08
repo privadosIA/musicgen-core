@@ -1,10 +1,10 @@
 <Project>
 
   <PropertyGroup>
-    <!-- Native libtorch backend: cpu | cuda-windows | cuda-linux. Chosen with -p:TorchBackend=... -->
+    <!-- Native libtorch backend: cpu | cuda-windows | cuda-linux | managed. Chosen with -p:TorchBackend=... -->
     <TorchBackend Condition="'$(TorchBackend)' == ''">cpu</TorchBackend>
     <!-- Must equal the TorchSharpVersion of every consumer (checked by a test and by the consumers' CI). -->
-    <TorchSharpVersion>0.107.*</TorchSharpVersion>
+    <TorchSharpVersion>0.107.0</TorchSharpVersion>
     <!-- When a consumer's solution builds these projects as ProjectReferences, keep the consumer's configuration (Release stays Release)
          instead of falling back to Debug for projects that are not in that solution. -->
     <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
@@ -20,5 +20,9 @@
   <ItemGroup Condition="'$(TorchBackend)' == 'cuda-linux'">
     <PackageReference Include="TorchSharp-cuda-linux" Version="$(TorchSharpVersion)" />
   </ItemGroup>
+
+  <!-- managed: no backend package at all. The csprojs reference the managed TorchSharp themselves, which carries its small LibTorchSharp wrapper; the
+       libtorch of a backend is what is left out. The components release publishes the services like this (framework-dependent, no libtorch) and the
+       installer fetches the libtorch of the chosen backend from NuGet (docs/COMPONENTS.md). -->
 
 </Project>
